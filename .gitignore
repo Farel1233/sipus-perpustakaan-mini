@@ -1,0 +1,8 @@
+# hasil kompilasi
+*.exe
+*.o
+*.out
+sipus
+uji
+sipus_asan
+uji_asan
