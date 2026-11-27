@@ -93,6 +93,17 @@ Anggota* cariAnggota(DaftarAnggota& a, const string& id) {
     return (idx >= 0) ? &a.data[idx] : nullptr;
 }
 
+// Penyisipan senyap dengan validasi penuh (dipakai juga saat memuat berkas).
+bool sisipAnggota(DaftarAnggota& a, const Anggota& ag) {
+    if (!idAnggotaValid(ag.id) || cariIndexAnggota(a, ag.id) >= 0) return false;
+    if (rapikan(ag.nama).empty() || rapikan(ag.prodi).empty()) return false;
+    if (ag.sedangPinjam < 0 || ag.sedangPinjam > MAKS_PINJAM) return false;
+    if (a.data == nullptr || a.n == a.kapasitas) perbesarAnggota(a);
+    a.data[a.n] = ag;
+    a.n++;
+    return true;
+}
+
 // ---------------------------------------------------------------------
 // Tambah & ubah
 // ---------------------------------------------------------------------
@@ -112,11 +123,8 @@ bool tambahAnggota(DaftarAnggota& a, const string& id,
         cout << "[GAGAL] Nama dan prodi tidak boleh kosong.\n";
         return false;
     }
-    if (a.data == nullptr || a.n == a.kapasitas) perbesarAnggota(a);
-
     Anggota baru = {id, namaRapi, prodiRapi, 0};
-    a.data[a.n] = baru;
-    a.n++;
+    sisipAnggota(a, baru);
     cout << "[OK] Anggota " << id << " (" << namaRapi << ") berhasil ditambahkan.\n";
     return true;
 }

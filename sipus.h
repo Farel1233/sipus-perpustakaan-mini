@@ -1,12 +1,9 @@
 // =====================================================================
 //  sipus.h  -  SiPus: Sistem Peminjaman Perpustakaan Mini
-//  Bagian Mahasiswa B: Anggota (F2), Peminjaman (F3), Pengembalian (F4),
-//                      Laporan Bulanan (F7), Riwayat & Total Denda (F8)
+//  Modul Buku (Mahasiswa A) : F1, F5, F6      -> buku.cpp
+//  Modul B (Mahasiswa B)    : F2, F3, F4, F7, F8 -> anggota.cpp, transaksi.cpp, laporan.cpp
 //
 //  Berisi: konstanta, struct, dan deklarasi SEMUA fungsi.
-//  Bagian "KONTRAK MODUL BUKU" adalah antarmuka minimal yang dibutuhkan
-//  Mahasiswa B dari Modul Buku (Mahasiswa A). Implementasi sementara ada
-//  di buku_stub.cpp -- BUANG file itu saat integrasi final.
 // =====================================================================
 #ifndef SIPUS_H
 #define SIPUS_H
@@ -71,7 +68,7 @@ struct DaftarTransaksi {
 
 // ---------------------------------------------------------------------
 // MODUL BUKU (Mahasiswa A)  -- struct & prototipe PERSIS seperti kerangka
-// sipus.h pada dokumen tugas. Implementasi sementara: buku_stub.cpp.
+// sipus.h pada dokumen tugas. Implementasi: buku.cpp.
 // ---------------------------------------------------------------------
 struct Buku {
     string kode;          // Format "BK-001"
@@ -97,9 +94,21 @@ void  cariJudul(const DaftarBuku& d, const string& kata);
 void  urutkanKode(DaftarBuku& d);
 int   binarySearchKode(const Buku arr[], int kiri, int kanan, const string& kode);
 
-// Pembantu demo (hanya ada di buku_stub.cpp, bukan bagian kerangka tugas)
-void tampilBuku(const DaftarBuku& d);
-void isiBukuContoh(DaftarBuku& d);
+// ---- Tambahan Modul A (F1 dan F6 lengkap) ----
+const int TIDAK_DIUBAH = -1;                              // nilai "jangan ubah" pada ubahBuku()
+enum KriteriaUrut { URUT_KODE, URUT_JUDUL, URUT_DIPINJAM };
+
+bool   kodeBukuValid(const string& kode);                 // format BK-001
+string kodeBukuBerikutnya(const DaftarBuku& d);           // saran kode otomatis
+string alasanTolakBuku(const DaftarBuku& d, const Buku& b);   // "" bila data layak ditambahkan
+bool   ubahBuku(DaftarBuku& d, const string& kode, const string& judul,
+                const string& penulis, int kategori, int tahun, int stok);  // string kosong / TIDAK_DIUBAH = tetap
+void   urutkan(DaftarBuku& d, KriteriaUrut kriteria);     // selection sort manual (bukan std::sort)
+void   urutkanJudul(DaftarBuku& d);
+void   urutkanDipinjam(DaftarBuku& d);                    // terbanyak dipinjam lebih dulu
+void   tampilBuku(const DaftarBuku& d);                   // tabel
+void   tampilDetailBuku(const Buku& b);
+void   isiBukuContoh(DaftarBuku& d);                      // data demo (opsi --demo)
 
 // ---------------------------------------------------------------------
 // F2 - ANGGOTA  (anggota.cpp)
@@ -171,5 +180,23 @@ int kategoriTerbanyak(const int rekap[][JML_BULAN]);      // indeks 0..4, -1 bil
 
 int totalDendaRekursif(const Transaksi arr[], int n);
 int totalDendaTrace(const Transaksi arr[], int n, int level);   // versi bertrace untuk presentasi
+
+// ---------------------------------------------------------------------
+// FITUR TAMBAHAN: PENYIMPANAN BERKAS  (penyimpanan.cpp, memakai <fstream>)
+// Berkas: <awalan>buku.txt, <awalan>anggota.txt, <awalan>transaksi.txt
+// ---------------------------------------------------------------------
+const string AWALAN_DATA = "data_";
+enum HasilMuat { MUAT_OK, MUAT_BELUM_ADA, MUAT_RUSAK };
+
+bool simpanData(const string& awalan, const DaftarBuku& b, const DaftarAnggota& a,
+                const DaftarTransaksi& t);
+// Memuat ke penampung sementara dulu; daftar asli baru diganti bila SEMUA berkas valid.
+// MUAT_RUSAK: daftar asli tidak diubah dan 'pesan' berisi letak kesalahan.
+HasilMuat muatData(const string& awalan, DaftarBuku& b, DaftarAnggota& a,
+                   DaftarTransaksi& t, string& pesan);
+
+// Penyisipan senyap + tervalidasi (dipakai saat memuat berkas)
+bool sisipAnggota(DaftarAnggota& a, const Anggota& ag);
+bool sisipTransaksi(DaftarTransaksi& t, const Transaksi& tr);
 
 #endif // SIPUS_H

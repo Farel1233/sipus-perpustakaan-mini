@@ -154,6 +154,25 @@ int cariTransaksi(const DaftarTransaksi& t, int nomor) {
     return -1;
 }
 
+// Penyisipan senyap + validasi (dipakai saat memuat berkas). Nomor harus berurutan
+// (indeks + 1) agar aturan "nomor = n + 1" tetap menjamin keunikan.
+bool sisipTransaksi(DaftarTransaksi& t, const Transaksi& tr) {
+    if (tr.nomor != t.n + 1) return false;
+    if (!idAnggotaValid(tr.idAnggota) || !kodeBukuValid(tr.kodeBuku)) return false;
+    if (!tanggalValid(tr.tglPinjam) || tr.denda < 0) return false;
+    if (tr.selesai) {
+        int lama = selisihHari(tr.tglPinjam, tr.tglKembali);
+        if (lama == SELISIH_TIDAK_VALID || lama < 0) return false;
+    } else {
+        if (tr.tglKembali.hari != 0 || tr.tglKembali.bulan != 0 || tr.tglKembali.tahun != 0) return false;
+        if (tr.denda != 0) return false;
+    }
+    if (t.data == nullptr || t.n == t.kapasitas) perbesarTransaksi(t);
+    t.data[t.n] = tr;
+    t.n++;
+    return true;
+}
+
 // =====================================================================
 //  BAGIAN 4 - F3 PEMINJAMAN
 // =====================================================================

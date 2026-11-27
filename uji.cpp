@@ -1,9 +1,11 @@
 // =====================================================================
-//  uji.cpp  -  Pengujian otomatis Modul B (+ Modul Buku sementara)
+//  uji.cpp  -  Pengujian otomatis F1-F8 (Modul A dan Modul B)
 //  Build terpisah dari main.cpp karena punya main() sendiri.
 // =====================================================================
 #include "sipus.h"
 
+#include <cstdio>
+#include <fstream>
 #include <iostream>
 #include <sstream>
 
@@ -48,7 +50,7 @@ static bool kembaliS(DaftarTransaksi& t, DaftarBuku& b, DaftarAnggota& a,
 }
 
 int main() {
-    cout << "=== PENGUJIAN OTOMATIS SiPus (Modul B) ===\n";
+    cout << "=== PENGUJIAN OTOMATIS SiPus (F1-F8) ===\n";
 
     DaftarAnggota a;
     DaftarBuku b;
@@ -236,6 +238,111 @@ int main() {
     cek(hapusBuku(d, "BK-002") && d.n == 2 && !hapusBuku(d, "BK-002"), "F1 hapus buku (ada -> true, tidak ada -> false)");
     bebaskan(d);
     cek(d.data == nullptr, "F1 memori buku (d) dibebaskan");
+
+    // ---------------- MODUL BUKU LANJUTAN (F1, F6) ----------------
+    DaftarBuku e;
+    inisialisasi(e, 4);
+    cek(kodeBukuValid("BK-001") && !kodeBukuValid("BK-1") && !kodeBukuValid("XX-001") && !kodeBukuValid("BK-0A1"),
+        "F1 validasi format kode buku BK-xxx");
+    cek(!tambahBuku(e, {"BK-1", "J", "P", 0, 2020, 1, 0}) && !tambahBuku(e, {"BK-001", "J", "P", 9, 2020, 1, 0}) &&
+            !tambahBuku(e, {"BK-001", "J", "P", 0, 2020, -1, 0}) && !tambahBuku(e, {"BK-001", "", "P", 0, 2020, 1, 0}) &&
+            !tambahBuku(e, {"BK-001", "J", "P", 0, 20, 1, 0}) && e.n == 0,
+        "F1 data buku tidak valid ditolak (kode, kategori, stok, judul kosong, tahun)");
+    tambahBuku(e, {"BK-001", "Zebra Data", "Z", 0, 2020, 2, 5});
+    tambahBuku(e, {"BK-002", "algoritma", "A", 1, 2021, 2, 9});
+    tambahBuku(e, {"BK-003", "Basis Data", "B", 2, 2022, 1, 0});
+    cek(e.n == 3 && kodeBukuBerikutnya(e) == "BK-004", "F1 saran kode berikutnya = BK-004");
+    cek(ubahBuku(e, "BK-003", "Basis Data Lanjut", "", TIDAK_DIUBAH, 2023, 4) &&
+            cariKode(e, "BK-003")->judul == "Basis Data Lanjut" && cariKode(e, "BK-003")->tahun == 2023 &&
+            cariKode(e, "BK-003")->stok == 4 && cariKode(e, "BK-003")->penulis == "B" &&
+            cariKode(e, "BK-003")->kategori == 2,
+        "F1 ubah buku (field kosong/TIDAK_DIUBAH dipertahankan)");
+    cek(!ubahBuku(e, "BK-999", "X", "", TIDAK_DIUBAH, TIDAK_DIUBAH, TIDAK_DIUBAH) &&
+            !ubahBuku(e, "BK-003", "Judul Baru", "", 9, TIDAK_DIUBAH, TIDAK_DIUBAH) &&
+            cariKode(e, "BK-003")->judul == "Basis Data Lanjut",
+        "F1 ubah buku ditolak bila kode tidak ada / nilai tidak valid (tanpa perubahan setengah jalan)");
+    urutkanJudul(e);
+    cek(e.data[0].kode == "BK-002" && e.data[1].kode == "BK-003" && e.data[2].kode == "BK-001",
+        "F6 urutkan judul (tidak peka huruf besar/kecil)");
+    urutkanDipinjam(e);                  // total dipinjam: BK-002=9, BK-001=5, BK-003=0
+    cek(e.data[0].kode == "BK-002" && e.data[1].kode == "BK-001" && e.data[2].kode == "BK-003",
+        "F6 urutkan jumlah dipinjam (terbanyak dulu)");
+    urutkanKode(e);
+    cek(binarySearchKode(e.data, 0, e.n - 1, "BK-002") == 1 && e.data[2].judul == "Basis Data Lanjut",
+        "F6 urut kode lalu binary search; record ikut berpindah utuh");
+    {
+        Senyap s;
+        tampilBuku(e);
+        string keluar = s.teks();
+        cek(keluar.find("BK-001") != string::npos && keluar.find("Total judul: 3") != string::npos,
+            "F1 tampilBuku menampilkan tabel");
+    }
+    bebaskan(e);
+    cek(e.data == nullptr && e.n == 0, "F1 memori buku (e) dibebaskan");
+
+    // ---------------- FITUR TAMBAHAN: PENYIMPANAN BERKAS ----------------
+    {
+        DaftarBuku b1;
+        DaftarAnggota a1;
+        DaftarTransaksi t1;
+        inisialisasi(b1, 4);
+        inisialisasi(a1, 4);
+        inisialisasi(t1, 4);
+        isiBukuContoh(b1);
+        tambahBuku(b1, {"BK-006", "Judul | Pipa", "Penulis", 1, 2020, 2, 0});   // '|' harus diganti '/'
+        tambahS(a1, "AG-001");
+        tambahS(a1, "AG-002");
+        pinjamS(t1, b1, a1, "AG-001", "BK-001", {3, 11, 2026});
+        pinjamS(t1, b1, a1, "AG-002", "BK-002", {5, 11, 2026});
+        kembaliS(t1, b1, a1, 1, {13, 11, 2026});
+        cek(simpanData("uji_tmp_", b1, a1, t1), "Berkas: simpanData berhasil");
+
+        DaftarBuku b2;
+        DaftarAnggota a2;
+        DaftarTransaksi t2;
+        inisialisasi(b2, 4);
+        inisialisasi(a2, 4);
+        inisialisasi(t2, 4);
+        string pesan;
+        HasilMuat hm = muatData("uji_tmp_", b2, a2, t2, pesan);
+        cek(hm == MUAT_OK && b2.n == 6 && a2.n == 2 && t2.n == 2, "Berkas: muatData memulihkan jumlah buku/anggota/transaksi");
+        cek(t2.n == 2 && t2.data[0].selesai && t2.data[0].denda == 3000 && !t2.data[1].selesai &&
+                a2.data[0].sedangPinjam == 0 && a2.data[1].sedangPinjam == 1 && cariKode(b2, "BK-002")->stok == 0 &&
+                cariKode(b2, "BK-001")->totalDipinjam == 1 && cariKode(b2, "BK-006")->judul == "Judul / Pipa",
+            "Berkas: isi data identik (status, denda, stok, sedangPinjam, '|' diganti '/')");
+        cek(pinjamS(t2, b2, a2, "AG-001", "BK-003", {20, 11, 2026}) && t2.n == 3 && t2.data[2].nomor == 3,
+            "Berkas: nomor transaksi berlanjut setelah data dimuat");
+        bebaskan(b2);
+        bebaskan(a2);
+        bebaskan(t2);
+
+        // Berkas belum ada -> data tidak diubah
+        pesan = "x";
+        cek(muatData("tidak_ada_", b1, a1, t1, pesan) == MUAT_BELUM_ADA && b1.n == 6 && a1.n == 2,
+            "Berkas: berkas belum ada -> MUAT_BELUM_ADA, data asli tidak berubah");
+
+        // Berkas rusak -> ditolak, data asli aman
+        {
+            ofstream rusak("uji_rusak_buku.txt");
+            rusak << "SIPUS-BUKU 1\n" << "BK-001|Judul|Penulis|x|2020|1|0\n";
+        }
+        pesan.clear();
+        cek(muatData("uji_rusak_", b1, a1, t1, pesan) == MUAT_RUSAK && !pesan.empty() && b1.n == 6 && a1.n == 2 && t1.n == 2,
+            "Berkas: berkas rusak ditolak, data asli tidak berubah");
+        {
+            ofstream rusak("uji_rusak_buku.txt");
+            rusak << "SIPUS-BUKU 1\n" << "BK-001|Judul|Penulis|0|2020|1|0\n" << "BK-001|Ganda|Penulis|0|2020|1|0\n";
+        }
+        cek(muatData("uji_rusak_", b1, a1, t1, pesan) == MUAT_RUSAK, "Berkas: kode buku ganda dalam berkas ditolak");
+
+        bebaskan(b1);
+        bebaskan(a1);
+        bebaskan(t1);
+        remove("uji_tmp_buku.txt");
+        remove("uji_tmp_anggota.txt");
+        remove("uji_tmp_transaksi.txt");
+        remove("uji_rusak_buku.txt");
+    }
 
     // ---------------- MEMORI ----------------
     bebaskan(a);

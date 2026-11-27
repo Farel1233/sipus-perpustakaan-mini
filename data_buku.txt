@@ -1,0 +1,6 @@
+SIPUS-BUKU 1
+BK-001|Dasar Pemrograman C++|A. Penulis|0|2023|2|1
+BK-002|Sistem Basis Data|B. Penulis|1|2022|1|0
+BK-003|Jaringan Komputer|C. Penulis|2|2021|3|0
+BK-004|Kalkulus Dasar|D. Penulis|3|2020|3|0
+BK-005|Pengantar Ilmu Pengetahuan|E. Penulis|4|2024|3|0
