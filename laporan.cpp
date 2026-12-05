@@ -16,7 +16,7 @@ static const char* NAMA_BULAN[JML_BULAN] = {
 
 // ---------------------------------------------------------------------
 // Mengisi rekap[kategori][bulan] dari transaksi.
-// Tahun difilter oleh 'tahun' (TAHUN_SEMUA = tidak difilter).
+//
 // Yang dihitung adalah TANGGAL PEMINJAMAN, termasuk transaksi yang belum selesai.
 // ---------------------------------------------------------------------
 void isiRekapTahun(const DaftarTransaksi& t, const DaftarBuku& b,
