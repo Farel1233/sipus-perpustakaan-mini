@@ -25,7 +25,7 @@ KOMPILASI (dari folder kode/)
 
 PENGGUNAAN ALAT BANTU AI
   
-Dalam pengerjaan tugas besar ini, kelompok kami menggunakan Claude (Anthropic)
+Dalam pengerjaan tugas besar ini, kelompok kami menggunakan Claude 
 sebagai alat bantu belajar dan pengembangan. Rincian penggunaannya:
 
 1. Perancangan: membantu menerjemahkan spesifikasi tugas menjadi rancangan
@@ -36,4 +36,4 @@ sebagai alat bantu belajar dan pengembangan. Rincian penggunaannya:
 
 Langkah yang kami lakukan sendiri: membantu menyusun kode modul buku (F1, F5, F6), modul anggota (F2),
 mengompilasi dan menjalankan di VS Code, mencoba setiap menu, memeriksa hasil uji,
-membuat repositori GitHub, mengambil screenshot bukti, merekam video demo.
+membuat repositori GitHub
