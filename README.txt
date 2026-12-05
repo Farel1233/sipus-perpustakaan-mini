@@ -1,15 +1,12 @@
 TUGAS BESAR PROYEK PEMROGRAMAN DAN STRUKTUR DATA
 SiPus: Sistem Peminjaman Perpustakaan Mini
 
-Kelompok  : [isi nomor kelompok]
-Kelas     : [isi kelas]
-Anggota 1 : [Nama / NIM]  (Mahasiswa A - Modul Buku)
-Anggota 2 : [Nama / NIM]  (Mahasiswa B - Anggota, Transaksi & Laporan)
-Repositori: [isi link GitHub]
+Kelompok  : -
+Kelas     : Pemrograman dan Struktur Data (B)
+Anggota 1 : Cindy Norlina Koa / 260530911155 (Mahasiswa A - Modul Buku)
+Anggota 2 : Farel Fahardyan Buchori / 260530911086  (Mahasiswa B - Anggota, Transaksi & Laporan)
+Repositori: https://github.com/Farel1233/sipus-perpustakaan-mini.git
 
-STATUS INTEGRASI
-- buku_stub.cpp adalah implementasi SEMENTARA Modul Buku. Setelah buku.cpp milik
-  Mahasiswa A siap, ganti buku_stub.cpp dengan buku.cpp pada perintah kompilasi.
 
 KOMPILASI (dari folder kode/)
   Program utama:
@@ -27,4 +24,16 @@ KOMPILASI (dari folder kode/)
     ./sipus_asan
 
 PENGGUNAAN ALAT BANTU AI
-  [isi: sebutkan alat AI yang dipakai dan bagian kode yang dibantu]
+  
+Dalam pengerjaan tugas besar ini, kelompok kami menggunakan Claude (Anthropic)
+sebagai alat bantu belajar dan pengembangan. Rincian penggunaannya:
+
+1. Perancangan: membantu menerjemahkan spesifikasi tugas menjadi rancangan
+   struktur data (struct, array dinamis)
+2. Penulisan kode : transaksi dan denda (F3, F4), laporan bulanan dan total denda rekursif (F7, F8), fitur
+   tambahan penyimpanan berkas, serta menu utama.
+3. Pengujian: membantu menyusun kasus uji otomatis dan skenario pengujian memori.
+
+Langkah yang kami lakukan sendiri: membantu menyusun kode modul buku (F1, F5, F6), modul anggota (F2),
+mengompilasi dan menjalankan di VS Code, mencoba setiap menu, memeriksa hasil uji,
+membuat repositori GitHub, mengambil screenshot bukti, merekam video demo.

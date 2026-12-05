@@ -6,3 +6,5 @@ sipus
 uji
 sipus_asan
 uji_asan
+data_*.txt
+uji_*.txt
